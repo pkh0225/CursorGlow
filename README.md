@@ -2,6 +2,8 @@
 
 macOS 포인터 주위에 빛이 번지는 효과를 표시하는 메뉴 막대 앱입니다.
 
+Windows용은 [CursorGlow-Windows](https://github.com/pkh0225/CursorGlow-Windows)에 있습니다. ([내려받기](https://github.com/pkh0225/CursorGlow-Windows/releases/latest))
+
 | 포인터를 따라다니는 빛 | 클릭할 때 퍼지는 원 |
 |:---:|:---:|
 | <img src="docs/images/glow.png" width="320" alt="포인터 주위에 붉은 빛이 번지는 모습"> | <img src="docs/images/click.png" width="320" alt="클릭한 위치에서 붉은 원이 퍼지는 모습"> |
