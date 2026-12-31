@@ -39,6 +39,8 @@ ditto build/CursorGlow.app /Applications/CursorGlow.app
 open /Applications/CursorGlow.app
 ```
 
+Xcode에서는 `CursorGlow.xcodeproj`를 열고 실행(⌘R)하면 됩니다. 설치한 앱이 켜져 있으면 빛이 겹쳐 보이므로 먼저 종료하세요.
+
 ## 사용법
 
 ### 메뉴 막대

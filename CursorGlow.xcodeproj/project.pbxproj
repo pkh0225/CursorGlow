@@ -1,0 +1,246 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		AFCB6DC562B70C7B1F64431D /* AboutWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F04F6798EFB355693158FF5 /* AboutWindowController.swift */; };
+		4866C0F4D4B8E8847F655C59 /* AppInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFDE3AE332BFBAD50A582E68 /* AppInfo.swift */; };
+		0F5815D7BCC1707DB385176D /* CursorGlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 491E905DBECF64B81C93D93D /* CursorGlow.swift */; };
+		A6C5235A2F9D1F3FA8718D16 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18C814B048AB273CB2D09C94 /* Settings.swift */; };
+		358B632242104580B406F9F7 /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48FBB6A512E8EAF5857FE174 /* SettingsWindowController.swift */; };
+		7BFD2D6EA1F8AF6807940874 /* SystemPointer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B418B04E8D99B47EF4BCA024 /* SystemPointer.swift */; };
+		1201C3EA3AB8812C120AF355 /* UpdateChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBCC66A89CC094A6904315EF /* UpdateChecker.swift */; };
+		2B101A23AE4183CD85CBF259 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 8F1B160C4E8429E5CFABB2F3 /* AppIcon.icns */; };
+		8D73B9FB8C22C5E2F2E95442 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = 33110C73290A5D75FA6917FB /* LICENSE */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		3F04F6798EFB355693158FF5 /* AboutWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutWindowController.swift; sourceTree = "<group>"; };
+		EFDE3AE332BFBAD50A582E68 /* AppInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInfo.swift; sourceTree = "<group>"; };
+		491E905DBECF64B81C93D93D /* CursorGlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CursorGlow.swift; sourceTree = "<group>"; };
+		18C814B048AB273CB2D09C94 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
+		48FBB6A512E8EAF5857FE174 /* SettingsWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowController.swift; sourceTree = "<group>"; };
+		B418B04E8D99B47EF4BCA024 /* SystemPointer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemPointer.swift; sourceTree = "<group>"; };
+		FBCC66A89CC094A6904315EF /* UpdateChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateChecker.swift; sourceTree = "<group>"; };
+		8F1B160C4E8429E5CFABB2F3 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
+		67C0E5954479AE7AD8951501 /* make_icon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = make_icon.swift; sourceTree = "<group>"; };
+		33110C73290A5D75FA6917FB /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE; sourceTree = "<group>"; };
+		FBB2AE5D478DD1DDD7114BFE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		403CF95E3DC6D8A287CBC339 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		A7D7A0CBDF7DAEF669F65C98 /* build.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = build.sh; sourceTree = "<group>"; };
+		0A055A66B456646D2AA4EFCF /* CursorGlow.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CursorGlow.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		170407A2CA18970948672F4C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		E08B5EE00818BC6983E7A01B /* CursorGlow */ = {
+			isa = PBXGroup;
+			children = (
+				3F04F6798EFB355693158FF5 /* AboutWindowController.swift */,
+				EFDE3AE332BFBAD50A582E68 /* AppInfo.swift */,
+				491E905DBECF64B81C93D93D /* CursorGlow.swift */,
+				18C814B048AB273CB2D09C94 /* Settings.swift */,
+				48FBB6A512E8EAF5857FE174 /* SettingsWindowController.swift */,
+				B418B04E8D99B47EF4BCA024 /* SystemPointer.swift */,
+				FBCC66A89CC094A6904315EF /* UpdateChecker.swift */,
+				FAF03A40E5CA9DB2390CFEA7 /* Icon */,
+				FBB2AE5D478DD1DDD7114BFE /* Info.plist */,
+				A7D7A0CBDF7DAEF669F65C98 /* build.sh */,
+				403CF95E3DC6D8A287CBC339 /* README.md */,
+				33110C73290A5D75FA6917FB /* LICENSE */,
+				893E4801DAB9938E612D6B5D /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		FAF03A40E5CA9DB2390CFEA7 /* Icon */ = {
+			isa = PBXGroup;
+			children = (
+				8F1B160C4E8429E5CFABB2F3 /* AppIcon.icns */,
+				67C0E5954479AE7AD8951501 /* make_icon.swift */,
+			);
+			path = Icon;
+			sourceTree = "<group>";
+		};
+		893E4801DAB9938E612D6B5D /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				0A055A66B456646D2AA4EFCF /* CursorGlow.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A3E208943D1E2C7DB513552B /* CursorGlow */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9019920D989A765A99E1751E /* Build configuration list for PBXNativeTarget "CursorGlow" */;
+			buildPhases = (
+				5D8DB2EB011E61F0CB7C0C13 /* Sources */,
+				170407A2CA18970948672F4C /* Frameworks */,
+				3443C36F6FAFA4828CA9B0DB /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CursorGlow;
+			productName = CursorGlow;
+			productReference = 0A055A66B456646D2AA4EFCF /* CursorGlow.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A22053C190B0CD90C098A158 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2710;
+			};
+			buildConfigurationList = A3B058963679DF312BA86452 /* Build configuration list for PBXProject "CursorGlow" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = ko;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				ko,
+				Base,
+			);
+			mainGroup = E08B5EE00818BC6983E7A01B /* CursorGlow */;
+			productRefGroup = 893E4801DAB9938E612D6B5D /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A3E208943D1E2C7DB513552B /* CursorGlow */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		3443C36F6FAFA4828CA9B0DB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2B101A23AE4183CD85CBF259 /* AppIcon.icns in Resources */,
+				8D73B9FB8C22C5E2F2E95442 /* LICENSE in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		5D8DB2EB011E61F0CB7C0C13 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AFCB6DC562B70C7B1F64431D /* AboutWindowController.swift in Sources */,
+				4866C0F4D4B8E8847F655C59 /* AppInfo.swift in Sources */,
+				0F5815D7BCC1707DB385176D /* CursorGlow.swift in Sources */,
+				A6C5235A2F9D1F3FA8718D16 /* Settings.swift in Sources */,
+				358B632242104580B406F9F7 /* SettingsWindowController.swift in Sources */,
+				7BFD2D6EA1F8AF6807940874 /* SystemPointer.swift in Sources */,
+				1201C3EA3AB8812C120AF355 /* UpdateChecker.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A419BEA62B6B07FE5F6BA5E9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		B4D3597E09D2AF853D3DCEF7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		7DA3FAF615A0BBBAB93BA033 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pkh0225.CursorGlow;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		8065EDAC025330CACAEE3B42 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pkh0225.CursorGlow;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A3B058963679DF312BA86452 /* Build configuration list for PBXProject "CursorGlow" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A419BEA62B6B07FE5F6BA5E9 /* Debug */,
+				B4D3597E09D2AF853D3DCEF7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		9019920D989A765A99E1751E /* Build configuration list for PBXNativeTarget "CursorGlow" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7DA3FAF615A0BBBAB93BA033 /* Debug */,
+				8065EDAC025330CACAEE3B42 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A22053C190B0CD90C098A158 /* Project object */;
+}
