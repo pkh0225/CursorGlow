@@ -75,3 +75,7 @@ open /Applications/CursorGlow.app
 ## 개발
 
 앱 아이콘은 `Icon/make_icon.swift`에서 그립니다. 고친 뒤 `swift Icon/make_icon.swift`를 실행하고 다시 빌드하면 바뀝니다.
+
+## 라이선스
+
+[MIT](LICENSE)
