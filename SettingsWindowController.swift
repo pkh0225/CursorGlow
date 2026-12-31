@@ -2,6 +2,7 @@ import AppKit
 
 final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     private let store: SettingsStore
+    private let updateChecker: UpdateChecker
 
     // 포인터
     private let currentOutline = SwatchView()
@@ -25,6 +26,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
 
     // 일반
     private let loginCheckbox = NSButton()
+    private let updateCheckbox = NSButton()
     private let loginNote = NSTextField(wrappingLabelWithString: "")
     private let loginSettingsButton = NSButton()
 
@@ -33,8 +35,9 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     private var loginNoteGridRow: NSGridRow?
     private var loginSettingsGridRow: NSGridRow?
 
-    init(store: SettingsStore) {
+    init(store: SettingsStore, updateChecker: UpdateChecker) {
         self.store = store
+        self.updateChecker = updateChecker
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 580, height: 600),
             styleMask: [.titled, .closable],
@@ -75,6 +78,8 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         configureCheckbox(pausePulseCheckbox, title: "포인터가 멈추면 이 효과도 멈추기", action: #selector(pausePulseChanged))
         configureCheckbox(rippleCheckbox, title: "클릭할 때 퍼지는 효과", action: #selector(rippleChanged))
         configureCheckbox(loginCheckbox, title: "로그인할 때 자동으로 실행", action: #selector(loginChanged))
+
+        configureCheckbox(updateCheckbox, title: "새 버전 자동으로 확인 (실행할 때, 하루에 한 번)", action: #selector(updateCheckChanged))
 
         glowWell.target = self
         glowWell.action = #selector(glowColorChanged)
@@ -150,6 +155,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
             ("자동 실행", loginCheckbox),
             ("", loginNote),
             ("", loginSettingsButton),
+            ("업데이트", updateCheckbox),
             ("초기화", resetAll)
         ])
 
@@ -261,6 +267,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         pausePulseCheckbox.isEnabled = settings.isPulseEnabled
         rippleCheckbox.state = settings.isRippleEnabled ? .on : .off
 
+        updateCheckbox.state = updateChecker.isAutomatic ? .on : .off
         refreshLoginItem()
     }
 
@@ -295,7 +302,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         guard GlowPreset.all.indices.contains(sender.tag), let window else { return }
         let preset = GlowPreset.all[sender.tag]
 
-        let alert = makeAlert()
+        let alert = NSAlert.allowingTermination()
         alert.messageText = "'\(preset.name)' 조합을 적용할까요?"
         alert.informativeText = """
         빛 색 \(preset.glowColor.hex), 빛 크기 \(Int(preset.glowDiameter))pt, 포인터 크기 \(preset.pointerScale)배로 바로 바뀝니다.
@@ -320,18 +327,11 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         }
     }
 
-    /// 확인 창이 떠 있어도 앱 종료와 로그아웃을 막지 않는 알림을 만든다.
-    private func makeAlert() -> NSAlert {
-        let alert = NSAlert()
-        alert.window.preventsApplicationTerminationWhenModal = false
-        return alert
-    }
-
     @objc private func resetAllClicked() {
         guard let window else { return }
-        let alert = makeAlert()
+        let alert = NSAlert.allowingTermination()
         alert.messageText = "모두 처음으로 되돌릴까요?"
-        alert.informativeText = "빛 설정은 기본값으로, 포인터 크기는 시스템 설정의 크기로 돌아갑니다. 포인터 색과 자동 실행은 바뀌지 않습니다."
+        alert.informativeText = "빛 설정은 기본값으로, 포인터 크기는 시스템 설정의 크기로 돌아갑니다. 포인터 색, 자동 실행, 업데이트 확인은 바뀌지 않습니다."
         alert.addButton(withTitle: "되돌리기")
         alert.addButton(withTitle: "취소")
         alert.beginSheetModal(for: window) { [weak self] response in
@@ -395,6 +395,10 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
             }
         }
         refreshLoginItem()
+    }
+
+    @objc private func updateCheckChanged() {
+        updateChecker.isAutomatic = updateCheckbox.state == .on
     }
 
     @objc private func openLoginSettings() {

@@ -203,7 +203,9 @@ final class GlowPanel: NSPanel {
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let panel = GlowPanel()
     private let store = SettingsStore()
+    private let updateChecker = UpdateChecker()
     private var settingsWindowController: SettingsWindowController?
+    private var aboutWindowController: AboutWindowController?
     private var statusItem: NSStatusItem?
     private var toggleItem: NSMenuItem?
     private var loginMenuItem: NSMenuItem?
@@ -226,10 +228,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         apply(store.settings)
         start()
+        updateChecker.start()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
         stop()
+        updateChecker.stop()
         // 바꾼 적이 있을 때만 시스템 설정의 크기로 되돌린다.
         if store.settings.pointerScale != nil {
             SystemPointer.setScale(SystemPointer.systemScale)
@@ -317,6 +321,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         )
 
         let menu = NSMenu()
+        let about = NSMenuItem(title: "CursorGlow 정보", action: #selector(openAbout), keyEquivalent: "")
+        about.target = self
+        menu.addItem(about)
+
+        let update = NSMenuItem(title: "업데이트 확인…", action: #selector(checkForUpdates), keyEquivalent: "")
+        update.target = self
+        menu.addItem(update)
+        menu.addItem(.separator())
+
         let toggle = NSMenuItem(title: "빛 효과 켜기", action: #selector(toggleGlow), keyEquivalent: "")
         toggle.target = self
         menu.addItem(toggle)
@@ -370,8 +383,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         settingsWindowController?.refreshLoginItem()
     }
 
+    @objc private func openAbout() {
+        let controller = aboutWindowController ?? AboutWindowController()
+        aboutWindowController = controller
+        controller.show()
+    }
+
+    @objc private func checkForUpdates() {
+        updateChecker.checkManually()
+    }
+
     @objc private func openSettings() {
-        let controller = settingsWindowController ?? SettingsWindowController(store: store)
+        let controller = settingsWindowController ?? SettingsWindowController(store: store, updateChecker: updateChecker)
         settingsWindowController = controller
         controller.show()
     }
