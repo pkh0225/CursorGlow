@@ -136,9 +136,13 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         let pauseNote = NSTextField(wrappingLabelWithString: "\(Int(GlowStyle.idleDelay))초 동안 움직이지 않으면 빛은 그대로 두고 반복 효과만 멈춥니다. 켜 두면 CPU 사용을 줄일 수 있습니다.")
         configureNote(pauseNote)
 
+        let pointerColorNote = NSTextField(wrappingLabelWithString: "macOS가 다른 앱의 변경을 막아 포인터 색은 여기서 바꿀 수 없습니다. 아래 버튼으로 시스템 설정을 열어 '포인터 외곽 색상'과 '포인터 채우기 색상'을 직접 바꿔 주세요.")
+        configureNote(pointerColorNote)
+
         let pointerGrid = grid([
             ("현재 색", row([swatchLabel("외부"), currentOutline, swatchLabel("내부"), currentFill])),
             ("추천 색", recommendedRow),
+            ("", pointerColorNote),
             ("", openPointerSettings),
             ("크기", row([scaleSlider, scaleLabel, resetScaleButton]))
         ])
