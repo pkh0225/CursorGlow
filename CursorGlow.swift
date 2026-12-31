@@ -8,8 +8,8 @@ enum GlowStyle {
     static let falloff: [CGFloat] = [1.0, 0.53, 0.17, 0.0]
     /// 빛 지름에 대한 클릭 효과의 최대 지름 비율
     static let rippleRatio: CGFloat = 1.33
-    /// 포인터 끝이 아니라 화살표 몸통 쪽에 빛이 오도록 하는 보정값(포인터 크기 1배 기준)
-    static let centerOffset = CGPoint(x: 3.2, y: -5.2)
+    /// 포인터 모양을 읽지 못할 때 쓰는 화살표 가운데 위치(기준점에서의 거리, 포인터 크기 1배 기준)
+    static let arrowCenterOffset = CGPoint(x: 4.8, y: -8.2)
     /// 커졌다 작아지는 한쪽 방향의 시간(초)
     static let pulseDuration: CFTimeInterval = 1.1
     /// 포인터가 이 시간(초) 동안 멈춰 있으면 반복 효과를 멈춘다.
@@ -140,7 +140,9 @@ final class GlowView: NSView {
 
 final class GlowPanel: NSPanel {
     let glowView: GlowView
-    private var centerOffset = CGPoint.zero
+    /// 기준점에서 포인터 모양의 가운데까지의 거리(포인터 크기 1배 기준)
+    var pointerCenterOffset = GlowStyle.arrowCenterOffset
+    private var pointerScale = 1.0
 
     init() {
         // 실제 크기는 apply(_:pointerScale:)에서 정한다.
@@ -173,10 +175,7 @@ final class GlowPanel: NSPanel {
     }
 
     func apply(_ settings: GlowSettings, pointerScale: Double) {
-        centerOffset = CGPoint(
-            x: GlowStyle.centerOffset.x * pointerScale,
-            y: GlowStyle.centerOffset.y * pointerScale
-        )
+        self.pointerScale = pointerScale
         let side = (settings.glowDiameter * GlowStyle.rippleRatio + 8).rounded()
         setContentSize(NSSize(width: side, height: side))
         glowView.apply(settings)
@@ -192,8 +191,8 @@ final class GlowPanel: NSPanel {
 
     func follow(_ mouse: CGPoint) {
         setFrameOrigin(CGPoint(
-            x: mouse.x + centerOffset.x - frame.width / 2,
-            y: mouse.y + centerOffset.y - frame.height / 2
+            x: mouse.x + pointerCenterOffset.x * pointerScale - frame.width / 2,
+            y: mouse.y + pointerCenterOffset.y * pointerScale - frame.height / 2
         ))
     }
 }
@@ -213,6 +212,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var monitors: [Any] = []
     private var stateTimer: Timer?
     private var isCursorVisible = true
+    private var shapeSeed: Int32?
     private var lastActivityTime = CACurrentMediaTime()
     private var isPointerIdle = false
     /// 앱이 마지막으로 적용한 포인터 크기. nil이면 시스템 크기 그대로다.
@@ -419,6 +419,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             monitors.append(local)
         }
 
+        updatePointerShape()
         panel.follow(NSEvent.mouseLocation)
         isCursorVisible = SystemPointer.isVisible
         panel.setGlowVisible(isCursorVisible, animated: false)
@@ -455,11 +456,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func checkPointerState() {
         updateCursorVisibility()
+        // 마우스를 움직이지 않아도 앱이 모양을 바꿀 수 있다.
+        if updatePointerShape() {
+            panel.follow(NSEvent.mouseLocation)
+        }
 
         guard !isPointerIdle else { return }
         guard CACurrentMediaTime() - lastActivityTime >= GlowStyle.idleDelay else { return }
         isPointerIdle = true
         updatePulse()
+    }
+
+    /// 포인터 모양이 바뀌었으면 빛의 중심을 새 모양의 가운데로 맞추고 true를 반환한다.
+    @discardableResult
+    private func updatePointerShape() -> Bool {
+        let seed = SystemPointer.shapeSeed
+        guard seed == nil || seed != shapeSeed else { return false }
+        shapeSeed = seed
+
+        // 숨겨진 상태처럼 모양을 읽을 수 없을 때는 마지막 위치를 유지한다.
+        guard let offset = SystemPointer.visibleCenterOffset() else { return false }
+        guard offset != panel.pointerCenterOffset else { return false }
+        panel.pointerCenterOffset = offset
+        return true
     }
 
     private func markPointerActive() {
@@ -478,6 +497,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func handle(_ event: NSEvent) {
+        // 번호로 확인할 수 없으면 비용이 크므로 타이머에서만 모양을 읽는다.
+        if SystemPointer.shapeSeed != nil {
+            updatePointerShape()
+        }
         panel.follow(NSEvent.mouseLocation)
         updateCursorVisibility()
         markPointerActive()
