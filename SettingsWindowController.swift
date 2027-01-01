@@ -489,8 +489,10 @@ enum PresetArtwork {
         let size = NSSize(width: 92, height: 72)
         let image = NSImage(size: size, flipped: false) { rect in
             let card = NSBezierPath(roundedRect: rect, xRadius: 10, yRadius: 10)
-            NSColor(white: 0.13, alpha: 1).setFill()
+            // 라이트 모드에서는 흰색, 다크 모드에서는 어두운 색이 된다. 앱이 켜진 채 테마가 바뀌어도 따라간다.
+            NSColor.textBackgroundColor.setFill()
             card.fill()
+            NSGraphicsContext.saveGraphicsState()
             card.addClip()
 
             let center = NSPoint(x: rect.midX, y: rect.midY)
@@ -508,6 +510,12 @@ enum PresetArtwork {
             arrow.stroke()
             preset.pointerFill.nsColor.setFill()
             arrow.fill()
+            NSGraphicsContext.restoreGraphicsState()
+
+            // 바탕이 설정창 색과 비슷해서 테두리로 구분한다.
+            let border = NSBezierPath(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5), xRadius: 9.5, yRadius: 9.5)
+            NSColor.tertiaryLabelColor.setStroke()
+            border.stroke()
             return true
         }
         image.accessibilityDescription = preset.name

@@ -13,6 +13,15 @@ struct RGBColor: Codable, Equatable {
         self.blue = blue
     }
 
+    /// 0xF02D2D처럼 HEX 값으로 만든다.
+    init(hex: UInt32) {
+        self.init(
+            Double((hex >> 16) & 0xFF) / 255,
+            Double((hex >> 8) & 0xFF) / 255,
+            Double(hex & 0xFF) / 255
+        )
+    }
+
     /// 패턴 색처럼 sRGB로 바꿀 수 없는 색이면 nil을 반환한다.
     init?(_ color: NSColor) {
         guard let color = color.usingColorSpace(.sRGB) else { return nil }
@@ -90,31 +99,32 @@ struct GlowPreset {
     let glowDiameter: Double
     let pointerScale: Double
 
+    /// 윤곽선이나 채우기 가운데 하나는 흰 배경에서도, 어두운 배경에서도 보이는 색으로 정한다.
     static let all = [
         GlowPreset(
             id: "red", name: "레드 글로우",
-            pointerOutline: RGBColor(1.0, 0.49, 0.49), pointerFill: RGBColor(1, 1, 1),
+            pointerOutline: RGBColor(hex: 0xF02D2D), pointerFill: RGBColor(1, 1, 1),
             glowColor: RGBColor(1.0, 0.16, 0.12), glowDiameter: 90, pointerScale: 1.5
         ),
         GlowPreset(
             id: "ocean", name: "오션 블루",
-            pointerOutline: RGBColor(1, 1, 1), pointerFill: RGBColor(0.0, 0.40, 1.0),
+            pointerOutline: RGBColor(hex: 0x0078F0), pointerFill: RGBColor(hex: 0xD6F3FF),
             glowColor: RGBColor(0.20, 0.72, 1.0), glowDiameter: 100, pointerScale: 1.5
         ),
         GlowPreset(
             id: "neon", name: "네온 그린",
-            pointerOutline: RGBColor(0, 0, 0), pointerFill: RGBColor(0.60, 1.0, 0.20),
-            glowColor: RGBColor(0.12, 0.90, 0.30), glowDiameter: 110, pointerScale: 1.8
+            pointerOutline: RGBColor(0, 0, 0), pointerFill: RGBColor(hex: 0xCCFF99),
+            glowColor: RGBColor(0.12, 0.90, 0.30), glowDiameter: 110, pointerScale: 1.5
         ),
         GlowPreset(
             id: "purple", name: "퍼플 나이트",
-            pointerOutline: RGBColor(0.84, 0.72, 1.0), pointerFill: RGBColor(0.35, 0.10, 0.65),
+            pointerOutline: RGBColor(hex: 0x8A35F0), pointerFill: RGBColor(hex: 0xD9BDFF),
             glowColor: RGBColor(0.64, 0.28, 1.0), glowDiameter: 100, pointerScale: 1.5
         ),
         GlowPreset(
             id: "gold", name: "골드",
-            pointerOutline: RGBColor(0.45, 0.26, 0.05), pointerFill: RGBColor(1.0, 0.84, 0.10),
-            glowColor: RGBColor(1.0, 0.58, 0.05), glowDiameter: 90, pointerScale: 1.6
+            pointerOutline: RGBColor(0.45, 0.26, 0.05), pointerFill: RGBColor(hex: 0xFFEB8A),
+            glowColor: RGBColor(1.0, 0.58, 0.05), glowDiameter: 90, pointerScale: 1.5
         )
     ]
 
