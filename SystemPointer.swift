@@ -28,9 +28,22 @@ enum SystemPointer {
     }
 
     /// 다른 앱이 숨긴 경우도 반영된다. 확인할 수 없으면 보이는 것으로 본다.
+    /// 입력하느라 숨겨진 포인터가 마우스를 움직여 다시 나타난 뒤에도 한동안 false일 수 있다.
     static var isVisible: Bool {
         guard let visibilityFunction else { return true }
         return visibilityFunction() != 0
+    }
+
+    /// 마지막으로 키를 누른 뒤 지난 시간(초). 어떤 키인지는 알 수 없고 지난 시간만 읽는다.
+    static var secondsSinceLastKeyDown: TimeInterval {
+        CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: .keyDown)
+    }
+
+    /// 마지막 키 입력이 이 맥의 키보드가 아니라 원격 접속 같은 프로그램에서 왔는지.
+    /// 두 값은 0.5초 간격으로 갱신되므로 1초 넘게 차이 날 때만 그렇게 본다.
+    static var isLastKeyDownRemote: Bool {
+        let physical = CGEventSource.secondsSinceLastEventType(.hidSystemState, eventType: .keyDown)
+        return physical - secondsSinceLastKeyDown > 1
     }
 
     // MARK: 모양
@@ -38,55 +51,86 @@ enum SystemPointer {
     /// 포인터 모양이 바뀔 때마다 달라지는 번호. 모양을 읽는 것보다 훨씬 가볍다. 확인할 수 없으면 nil이다.
     static var shapeSeed: Int32? { shapeSeedFunction?() }
 
-    /// 기준점(클릭 위치)에서 눈에 보이는 모양의 가운데까지의 거리. 포인터 크기 1배 기준이고 위쪽이 +y다.
+    /// 기준점(클릭 위치)에서 빛의 중심을 둘 곳까지의 거리. 포인터 크기 1배 기준이고 위쪽이 +y다.
+    /// 눈에 보이는 모양을 감싸는 가장 작은 원의 중심에 둔다. 사각형의 가운데를 쓰면 화살표에서 오른쪽으로 치우쳐 보인다.
+    /// 화살표는 여기서 끝 쪽으로 조금 더 옮긴다.
     /// 모양을 읽을 수 없으면 nil을 반환한다.
     static func visibleCenterOffset() -> CGPoint? {
         guard let cursor = NSCursor.currentSystem else { return nil }
         let size = cursor.image.size
         guard size.width > 0, size.height > 0 else { return nil }
-        guard let visible = visibleRect(of: cursor.image) else { return nil }
+        let points = visibleEdgePoints(of: cursor.image)
+        guard let center = enclosingCircleCenter(of: points) else { return nil }
 
-        // hotSpot은 왼쪽 위가 원점이고 visible은 왼쪽 아래가 원점이다.
-        return CGPoint(
-            x: visible.midX - cursor.hotSpot.x,
-            y: visible.midY - (size.height - cursor.hotSpot.y)
-        )
+        // hotSpot은 왼쪽 위가 원점이고 center는 왼쪽 아래가 원점이다.
+        let hotSpot = CGPoint(x: cursor.hotSpot.x, y: size.height - cursor.hotSpot.y)
+        let ratio = isArrow(points, hotSpot: hotSpot) ? arrowCenterRatio : 1
+        return CGPoint(x: (center.x - hotSpot.x) * ratio, y: (center.y - hotSpot.y) * ratio)
     }
 
-    /// 그림자처럼 옅은 부분을 뺀 영역
-    private static func visibleRect(of image: NSImage) -> CGRect? {
-        let ratio = min(2, 256 / max(image.size.width, image.size.height))
+    /// 화살표는 시선이 뾰족한 끝으로 가서 가운데에 두어도 오른쪽 아래로 치우쳐 보인다.
+    /// 그래서 기준점에서 중심까지 거리의 이 비율만큼만 떨어뜨린다. 눈으로 비교해 정한 값이다.
+    private static let arrowCenterRatio: CGFloat = 0.85
+
+    /// 기준점이 모양의 왼쪽 위 모서리에 있으면 화살표로 본다. I자나 손 모양은 기준점이 모서리에서 떨어져 있다.
+    private static func isArrow(_ points: [CGPoint], hotSpot: CGPoint) -> Bool {
+        guard let minX = points.map(\.x).min(), let maxY = points.map(\.y).max() else { return false }
+        let tolerance: CGFloat = 1.5
+        return abs(minX - hotSpot.x) <= tolerance && abs(maxY - hotSpot.y) <= tolerance
+    }
+
+    /// 그림자처럼 옅은 부분을 뺀 모양의 줄마다 왼쪽 끝과 오른쪽 끝. 감싸는 원을 구하는 데는 이 점들이면 충분하다.
+    private static func visibleEdgePoints(of image: NSImage) -> [CGPoint] {
+        // 낮은 해상도로 읽으면 감싸는 원의 중심이 눈에 띄게 틀어지므로 확대해서 읽는다.
+        let ratio = min(8, 256 / max(image.size.width, image.size.height))
         let width = Int((image.size.width * ratio).rounded(.up))
         let height = Int((image.size.height * ratio).rounded(.up))
         guard let bitmap = NSBitmapImageRep(
             bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height,
             bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
             colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
-        ) else { return nil }
-        guard let context = NSGraphicsContext(bitmapImageRep: bitmap) else { return nil }
+        ) else { return [] }
+        guard let context = NSGraphicsContext(bitmapImageRep: bitmap) else { return [] }
 
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = context
         image.draw(in: NSRect(x: 0, y: 0, width: width, height: height))
         NSGraphicsContext.restoreGraphicsState()
 
-        guard let data = bitmap.bitmapData else { return nil }
-        var minX = width, maxX = -1, minY = height, maxY = -1
+        guard let data = bitmap.bitmapData else { return [] }
+        var points: [CGPoint] = []
         for y in 0..<height {
-            for x in 0..<width where data[y * bitmap.bytesPerRow + x * 4 + 3] > 128 {
-                minX = min(minX, x)
-                maxX = max(maxX, x)
-                minY = min(minY, y)
-                maxY = max(maxY, y)
-            }
+            let row = data + y * bitmap.bytesPerRow
+            guard let minX = (0..<width).first(where: { row[$0 * 4 + 3] > 128 }) else { continue }
+            guard let maxX = (0..<width).last(where: { row[$0 * 4 + 3] > 128 }) else { continue }
+            // 비트맵은 위쪽 줄부터 저장되므로 위아래를 뒤집는다.
+            let pointY = (CGFloat(height - y) - 0.5) / ratio
+            points.append(CGPoint(x: (CGFloat(minX) + 0.5) / ratio, y: pointY))
+            points.append(CGPoint(x: (CGFloat(maxX) + 0.5) / ratio, y: pointY))
         }
-        guard maxX >= minX, maxY >= minY else { return nil }
-        return CGRect(
-            x: CGFloat(minX) / ratio,
-            y: CGFloat(height - 1 - maxY) / ratio,
-            width: CGFloat(maxX - minX + 1) / ratio,
-            height: CGFloat(maxY - minY + 1) / ratio
-        )
+        return points
+    }
+
+    /// 모든 점을 감싸는 가장 작은 원의 중심.
+    /// 가장 먼 점 쪽으로 조금씩 덜 움직이는 과정을 반복해 구하며, 오차는 화면에서 구분할 수 없을 만큼 작다.
+    private static func enclosingCircleCenter(of points: [CGPoint]) -> CGPoint? {
+        guard var center = points.first else { return nil }
+        for step in 1...1000 {
+            var farthest = center
+            var farthestDistance: CGFloat = 0
+            for point in points {
+                let dx = point.x - center.x
+                let dy = point.y - center.y
+                let distance = dx * dx + dy * dy
+                if distance > farthestDistance {
+                    farthest = point
+                    farthestDistance = distance
+                }
+            }
+            center.x += (farthest.x - center.x) / CGFloat(step + 1)
+            center.y += (farthest.y - center.y) / CGFloat(step + 1)
+        }
+        return center
     }
 
     // MARK: 크기

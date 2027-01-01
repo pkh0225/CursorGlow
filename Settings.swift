@@ -52,8 +52,15 @@ struct GlowSettings: Codable, Equatable {
     var isRippleEnabled = true
     /// nil이면 시스템 설정의 크기를 그대로 쓴다.
     var pointerScale: PointerScale?
-    /// 마지막으로 적용한 추천 조합. 포인터 색을 안내하는 데 쓴다.
+    /// 마지막으로 적용한 추천 조합. 포인터 색을 안내하고 빛의 기본 크기를 정하는 데 쓴다.
     var presetID: String?
+
+    static let defaultGlowStrength = GlowSettings().glowStrength
+
+    /// 추천 조합을 적용했으면 그 조합의 크기가 기본이다.
+    var defaultGlowDiameter: Double {
+        GlowPreset.find(presetID)?.glowDiameter ?? GlowSettings().glowDiameter
+    }
 }
 
 extension GlowSettings {

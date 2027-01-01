@@ -8,8 +8,8 @@ enum GlowStyle {
     static let falloff: [CGFloat] = [1.0, 0.53, 0.17, 0.0]
     /// 빛 지름에 대한 클릭 효과의 최대 지름 비율
     static let rippleRatio: CGFloat = 1.33
-    /// 포인터 모양을 읽지 못할 때 쓰는 화살표 가운데 위치(기준점에서의 거리, 포인터 크기 1배 기준)
-    static let arrowCenterOffset = CGPoint(x: 4.8, y: -8.2)
+    /// 포인터 모양을 읽지 못할 때 쓰는 화살표의 빛 중심(기준점에서의 거리, 포인터 크기 1배 기준)
+    static let arrowCenterOffset = CGPoint(x: 3.0, y: -6.9)
     /// 커졌다 작아지는 한쪽 방향의 시간(초)
     static let pulseDuration: CFTimeInterval = 1.1
     /// 포인터가 이 시간(초) 동안 멈춰 있으면 반복 효과를 멈춘다.
@@ -23,9 +23,18 @@ enum GlowStyle {
 // MARK: - 빛을 그리는 뷰
 
 final class GlowView: NSView {
+    /// 빛과 클릭 효과를 담는 크기 없는 레이어. 이 레이어의 위치가 효과의 중심이다.
+    private let centerLayer = CALayer()
     private let glowLayer = CAGradientLayer()
     private var color = NSColor.clear
     private var diameter: CGFloat = 0
+    /// 뷰의 가운데에서 효과의 중심까지의 거리. 창 위치로 나타낼 수 없는 소수점만큼만 쓴다.
+    var centerOffset = CGPoint.zero {
+        didSet {
+            guard centerOffset != oldValue else { return }
+            updateCenter()
+        }
+    }
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -43,7 +52,15 @@ final class GlowView: NSView {
         glowLayer.locations = [0.0, 0.3, 0.65, 1.0]
         glowLayer.startPoint = CGPoint(x: 0.5, y: 0.5)
         glowLayer.endPoint = CGPoint(x: 1.0, y: 1.0)
-        layer?.addSublayer(glowLayer)
+        centerLayer.addSublayer(glowLayer)
+        layer?.addSublayer(centerLayer)
+    }
+
+    private func updateCenter() {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        centerLayer.position = CGPoint(x: bounds.midX + centerOffset.x, y: bounds.midY + centerOffset.y)
+        CATransaction.commit()
     }
 
     func apply(_ settings: GlowSettings) {
@@ -56,8 +73,8 @@ final class GlowView: NSView {
             color.withAlphaComponent($0 * settings.glowStrength).cgColor
         }
         glowLayer.bounds = CGRect(x: 0, y: 0, width: diameter, height: diameter)
-        glowLayer.position = CGPoint(x: bounds.midX, y: bounds.midY)
         CATransaction.commit()
+        updateCenter()
     }
 
     func setPulsing(_ isPulsing: Bool) {
@@ -106,13 +123,12 @@ final class GlowView: NSView {
         let diameter = self.diameter * GlowStyle.rippleRatio
         let ripple = CAShapeLayer()
         ripple.bounds = CGRect(x: 0, y: 0, width: diameter, height: diameter)
-        ripple.position = CGPoint(x: bounds.midX, y: bounds.midY)
         ripple.path = CGPath(ellipseIn: ripple.bounds.insetBy(dx: 2, dy: 2), transform: nil)
         ripple.fillColor = color.withAlphaComponent(0.15).cgColor
         ripple.strokeColor = color.cgColor
         ripple.lineWidth = 3
         ripple.opacity = 0
-        layer?.addSublayer(ripple)
+        centerLayer.addSublayer(ripple)
 
         let scale = CABasicAnimation(keyPath: "transform.scale")
         scale.fromValue = 0.15
@@ -140,7 +156,7 @@ final class GlowView: NSView {
 
 final class GlowPanel: NSPanel {
     let glowView: GlowView
-    /// 기준점에서 포인터 모양의 가운데까지의 거리(포인터 크기 1배 기준)
+    /// 기준점에서 빛의 중심까지의 거리(포인터 크기 1배 기준)
     var pointerCenterOffset = GlowStyle.arrowCenterOffset
     private var pointerScale = 1.0
 
@@ -190,10 +206,14 @@ final class GlowPanel: NSPanel {
     }
 
     func follow(_ mouse: CGPoint) {
-        setFrameOrigin(CGPoint(
+        let target = CGPoint(
             x: mouse.x + pointerCenterOffset.x * pointerScale - frame.width / 2,
             y: mouse.y + pointerCenterOffset.y * pointerScale - frame.height / 2
-        ))
+        )
+        // 창은 1pt 단위로만 놓이므로 나머지는 창 안에서 옮긴다.
+        let origin = CGPoint(x: target.x.rounded(), y: target.y.rounded())
+        setFrameOrigin(origin)
+        glowView.centerOffset = CGPoint(x: target.x - origin.x, y: target.y - origin.y)
     }
 }
 
@@ -211,7 +231,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var terminateSignal: DispatchSourceSignal?
     private var monitors: [Any] = []
     private var stateTimer: Timer?
+    /// 빛을 표시하고 있는지. macOS의 답과 다를 수 있다.
     private var isCursorVisible = true
+    /// macOS가 마지막으로 답한 포인터 표시 여부
+    private var isCursorReportedVisible = true
     private var shapeSeed: Int32?
     private var lastActivityTime = CACurrentMediaTime()
     private var isPointerIdle = false
@@ -421,7 +444,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         updatePointerShape()
         panel.follow(NSEvent.mouseLocation)
-        isCursorVisible = SystemPointer.isVisible
+        isCursorReportedVisible = SystemPointer.isVisible
+        isCursorVisible = isCursorReportedVisible
         panel.setGlowVisible(isCursorVisible, animated: false)
         panel.orderFrontRegardless()
         markPointerActive()
@@ -488,8 +512,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         updatePulse()
     }
 
+    /// 포인터가 숨겨졌으면 빛도 숨긴다.
+    /// 원격으로 입력할 때는 이 맥의 포인터가 숨겨져도 접속한 쪽 화면에는 포인터가 남아 있어 빛을 켜 둔다.
+    /// 마우스를 움직인 뒤에도 macOS가 숨겨졌다고 답할 때가 있어, 새로 숨겨졌거나 움직인 뒤에 키를 눌렀을 때만 따른다.
     private func updateCursorVisibility() {
-        let isVisible = SystemPointer.isVisible
+        let wasReportedVisible = isCursorReportedVisible
+        isCursorReportedVisible = SystemPointer.isVisible
+        guard !isCursorReportedVisible, !SystemPointer.isLastKeyDownRemote else {
+            setCursorVisible(true)
+            return
+        }
+
+        let hasTypedSinceActivity = SystemPointer.secondsSinceLastKeyDown < CACurrentMediaTime() - lastActivityTime
+        guard wasReportedVisible || hasTypedSinceActivity else { return }
+        setCursorVisible(false)
+    }
+
+    private func setCursorVisible(_ isVisible: Bool) {
         guard isVisible != isCursorVisible else { return }
 
         isCursorVisible = isVisible
@@ -502,7 +541,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             updatePointerShape()
         }
         panel.follow(NSEvent.mouseLocation)
-        updateCursorVisibility()
+        // 마우스를 쓰면 macOS의 답과 관계없이 빛을 켠다.
+        isCursorReportedVisible = SystemPointer.isVisible
+        setCursorVisible(true)
         markPointerActive()
         let isClick = event.type == .leftMouseDown || event.type == .rightMouseDown
         if isClick, store.settings.isRippleEnabled {

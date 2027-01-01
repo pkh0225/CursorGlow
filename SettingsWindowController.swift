@@ -18,8 +18,10 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     private let glowWell = PanelColorWell()
     private let diameterSlider = NSSlider()
     private let diameterLabel = NSTextField(labelWithString: "")
+    private let resetDiameterButton = NSButton()
     private let strengthSlider = NSSlider()
     private let strengthLabel = NSTextField(labelWithString: "")
+    private let resetStrengthButton = NSButton()
     private let pulseCheckbox = NSButton()
     private let pausePulseCheckbox = NSButton()
     private let rippleCheckbox = NSButton()
@@ -72,7 +74,14 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         configure(diameterSlider, range: GlowSettings.diameterRange, action: #selector(diameterChanged), label: "빛 크기")
         configure(strengthSlider, range: GlowSettings.strengthRange, action: #selector(strengthChanged), label: "빛 세기")
 
+        // 숫자의 자릿수가 달라져도 옆에 있는 버튼이 움직이지 않게 한다.
+        for label in [scaleLabel, diameterLabel, strengthLabel] {
+            label.widthAnchor.constraint(greaterThanOrEqualToConstant: 42).isActive = true
+        }
+
         configure(resetScaleButton, title: "원래 크기", action: #selector(resetScale))
+        configure(resetDiameterButton, title: "기본 크기", action: #selector(resetDiameter))
+        configure(resetStrengthButton, title: "기본 세기", action: #selector(resetStrength))
         configure(loginSettingsButton, title: "로그인 항목 열기…", action: #selector(openLoginSettings))
         configureCheckbox(pulseCheckbox, title: "커졌다 작아지는 효과", action: #selector(pulseChanged))
         configureCheckbox(pausePulseCheckbox, title: "포인터가 멈추면 이 효과도 멈추기", action: #selector(pausePulseChanged))
@@ -148,8 +157,8 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         ])
         let glowGrid = grid([
             ("색", glowWell),
-            ("크기", row([diameterSlider, diameterLabel])),
-            ("세기", row([strengthSlider, strengthLabel])),
+            ("크기", row([diameterSlider, diameterLabel, resetDiameterButton])),
+            ("세기", row([strengthSlider, strengthLabel, resetStrengthButton])),
             ("효과", pulseCheckbox),
             ("", pausePulseCheckbox),
             ("", pauseNote),
@@ -264,8 +273,10 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         }
         diameterSlider.doubleValue = settings.glowDiameter
         diameterLabel.stringValue = "\(Int(settings.glowDiameter.rounded()))pt"
+        resetDiameterButton.isEnabled = settings.glowDiameter != settings.defaultGlowDiameter
         strengthSlider.doubleValue = settings.glowStrength
         strengthLabel.stringValue = "\(Int((settings.glowStrength * 100).rounded()))%"
+        resetStrengthButton.isEnabled = settings.glowStrength != GlowSettings.defaultGlowStrength
         pulseCheckbox.state = settings.isPulseEnabled ? .on : .off
         pausePulseCheckbox.state = settings.pausesPulseWhenIdle ? .on : .off
         pausePulseCheckbox.isEnabled = settings.isPulseEnabled
@@ -370,8 +381,18 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         refresh()
     }
 
+    @objc private func resetDiameter() {
+        store.settings.glowDiameter = store.settings.defaultGlowDiameter
+        refresh()
+    }
+
     @objc private func strengthChanged() {
         store.settings.glowStrength = strengthSlider.doubleValue
+        refresh()
+    }
+
+    @objc private func resetStrength() {
+        store.settings.glowStrength = GlowSettings.defaultGlowStrength
         refresh()
     }
 
